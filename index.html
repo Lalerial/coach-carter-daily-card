@@ -577,6 +577,73 @@
       font-size: 12px;
       font-weight: 500;
     }
+    .workout-card {
+      background: #fffdf8;
+      border: 2px solid var(--ink);
+      border-radius: 18px;
+      padding: 13px;
+      box-shadow: 5px 5px 0 rgba(13, 15, 22, .88);
+    }
+    .workout-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .workout-head h3 {
+      font-size: 18px;
+      line-height: 1.02;
+      font-weight: 1000;
+      text-transform: uppercase;
+    }
+    .workout-prescription {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 9px 0 10px;
+    }
+    .rx-pill {
+      border: 1px solid rgba(13, 15, 22, .2);
+      border-radius: 999px;
+      background: #f3ecdf;
+      color: #343844;
+      padding: 5px 8px;
+      font-size: 11px;
+      font-weight: 950;
+      white-space: nowrap;
+    }
+    .set-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+      margin-top: 10px;
+    }
+    .set-grid label {
+      display: grid;
+      gap: 5px;
+      color: #555d6b;
+      font-size: 10px;
+      letter-spacing: 0;
+      text-transform: none;
+    }
+    .set-grid input {
+      min-height: 40px;
+      padding: 8px;
+      border-radius: 11px;
+      font-size: 14px;
+      text-align: center;
+    }
+    .coach-note {
+      border-left: 4px solid var(--accent);
+      background: #fff1e8;
+      border-radius: 11px;
+      margin-top: 10px;
+      padding: 9px 10px;
+      color: #343844;
+      font-size: 12px;
+      font-weight: 800;
+    }
     .hidden-file {
       position: absolute;
       inline-size: 1px;
@@ -701,6 +768,33 @@
   <script>
     const APP_KEY = "coach-carter-daily-card:v1";
     const TARGETS = { protein: 185, proteinHit: 170, water: 3, steps: 9000, walks: 2, sleep: 7.5 };
+    const WORKOUTS = {
+      A: {
+        title: "Session A",
+        focus: "Lower + push/pull",
+        warmup: "5-8 min easy bike, then 2 ramp-up sets on leg press before work sets.",
+        exercises: [
+          { id: "leg-press", name: "Leg press", sets: 3, reps: "8-12", rest: "2-3 min", tempo: "3-1-1", rpe: "7-8", incrementKg: 5, cue: "Feet mid-platform, control the bottom, drive through the whole foot." },
+          { id: "db-romanian-deadlift", name: "DB Romanian deadlift", sets: 3, reps: "8-10", rest: "2 min", tempo: "3-1-1", rpe: "7", incrementKg: 2, cue: "Hips back, soft knees, long spine, stop when hamstrings say enough." },
+          { id: "incline-press", name: "Incline DB / machine press", sets: 3, reps: "8-12", rest: "2 min", tempo: "2-1-1", rpe: "7-8", incrementKg: 2.5, cue: "Shoulders pinned, elbows 30-45 degrees, finish without shrugging." },
+          { id: "cable-row", name: "Cable row", sets: 3, reps: "10-12", rest: "90 sec", tempo: "2-1-1", rpe: "7-8", incrementKg: 2.5, cue: "Pull elbows to ribs, pause, keep chest tall." },
+          { id: "plank-dead-bug", name: "Plank + dead bug", sets: 3, reps: "30-45 sec + 8/side", rest: "60 sec", tempo: "controlled", rpe: "6-7", incrementKg: 0, cue: "Ribs down, slow breathing, no low-back arch." }
+        ]
+      },
+      B: {
+        title: "Session B",
+        focus: "Lower + upper",
+        warmup: "5-8 min easy bike, hip openers, then 2 ramp-up sets on the first lift.",
+        exercises: [
+          { id: "hack-goblet-squat", name: "Hack / goblet squat", sets: 3, reps: "8-12", rest: "2-3 min", tempo: "3-1-1", rpe: "7-8", incrementKg: 5, cue: "Tall chest, controlled depth, smooth drive up. No calf bounce." },
+          { id: "seated-leg-curl", name: "Seated leg curl", sets: 3, reps: "10-12", rest: "90 sec", tempo: "2-1-2", rpe: "8", incrementKg: 2.5, cue: "Curl hard, pause, slow return. Own the last third." },
+          { id: "lat-pulldown", name: "Lat pulldown", sets: 3, reps: "8-12", rest: "2 min", tempo: "2-1-1", rpe: "7-8", incrementKg: 2.5, cue: "Chest up, elbows to pockets, no swinging." },
+          { id: "shoulder-press", name: "DB / machine shoulder press", sets: 3, reps: "8-12", rest: "2 min", tempo: "2-1-1", rpe: "7-8", incrementKg: 2, cue: "Brace first, press clean, stop one rep before grind." },
+          { id: "face-pull", name: "Face pull", sets: 2, reps: "15", rest: "60 sec", tempo: "2-1-2", rpe: "7", incrementKg: 1.25, cue: "Pull to eye line, rotate thumbs back, shoulder blades move." },
+          { id: "leg-raise-cable-crunch", name: "Leg raise / cable crunch", sets: 3, reps: "12-15", rest: "60 sec", tempo: "controlled", rpe: "7", incrementKg: 1.25, cue: "Curl ribs to pelvis. No swinging reps." }
+        ]
+      }
+    };
     const pad = value => String(value).padStart(2, "0");
     const todayKey = () => {
       const d = new Date();
@@ -731,8 +825,26 @@
         drinks: Math.max(0, Math.round(num(src.drinks))),
         training: ["none", "A", "B", "cardio", "swim", "f45", "other"].includes(src.training) ? src.training : "none",
         notes: String(src.notes || ""),
+        workout: normalizeWorkout(src.workout, src.training),
         score: clamp(Math.round(num(src.score) || scoreDay(src)), 40, 99)
       };
+    }
+
+    function normalizeWorkout(raw, training) {
+      if (!WORKOUTS[training] || !raw || typeof raw !== "object") return null;
+      const exercises = {};
+      const sourceExercises = raw.exercises && typeof raw.exercises === "object" ? raw.exercises : {};
+      WORKOUTS[training].exercises.forEach(exercise => {
+        const source = sourceExercises[exercise.id] || {};
+        exercises[exercise.id] = {
+          sets: Array.from({ length: exercise.sets }, (_, index) => {
+            const set = Array.isArray(source.sets) ? source.sets[index] || {} : {};
+            return { kg: num(set.kg) || "", reps: num(set.reps) || "", rpe: num(set.rpe) || "" };
+          }),
+          formClean: source.formClean === false ? false : true
+        };
+      });
+      return { session: training, exercises };
     }
 
     function normalizeState(raw) {
@@ -923,12 +1035,65 @@
                 ${trainingOptions(day.training)}
               </select></div>
             </div>
+            <div id="workoutHost">${renderWorkoutLogger(day)}</div>
             <div class="field"><label for="notesInput">Notes</label><textarea id="notesInput" placeholder="Mood, cravings, wins, sensations...">${esc(day.notes)}</textarea></div>
           </div>
           <div class="safe-actions"><button class="primary-btn" type="submit">Save Today</button></div>
         </form>
       `;
       bindTodayForm();
+    }
+
+    function renderWorkoutLogger(day) {
+      const workout = WORKOUTS[day.training];
+      if (!workout) return "";
+      const logged = day.workout && day.workout.session === day.training ? day.workout : normalizeWorkout({ exercises: {} }, day.training);
+      return `
+        <div class="section-title"><h2>Strength coach</h2><span>${esc(workout.focus)}</span></div>
+        <div class="coach-note"><b>Warm-up:</b> ${esc(workout.warmup)} Keep 1-2 reps in reserve unless the app tells you otherwise.</div>
+        <div class="stack" style="margin-top:12px">
+          ${workout.exercises.map(exercise => renderExerciseLogger(exercise, logged.exercises[exercise.id])).join("")}
+        </div>
+      `;
+    }
+
+    function renderExerciseLogger(exercise, log) {
+      const last = findLastExerciseLog(exercise.id, selectedDate);
+      const advice = nextLoadAdvice(exercise, log, last);
+      return `
+        <article class="workout-card" data-exercise-id="${esc(exercise.id)}">
+          <div class="workout-head">
+            <div>
+              <h3>${esc(exercise.name)}</h3>
+              <p class="note">Coach cue: ${esc(exercise.cue)}</p>
+            </div>
+          </div>
+          <div class="workout-prescription">
+            <span class="rx-pill">${exercise.sets} sets</span>
+            <span class="rx-pill">${esc(exercise.reps)} reps</span>
+            <span class="rx-pill">Rest ${esc(exercise.rest)}</span>
+            <span class="rx-pill">Tempo ${esc(exercise.tempo)}</span>
+            <span class="rx-pill">RPE ${esc(exercise.rpe)}</span>
+          </div>
+          <p class="note"><b>Last time:</b> ${last ? esc(last.summary) : "No history yet. Choose a conservative load and leave reps in reserve."}</p>
+          <div class="set-grid">
+            ${Array.from({ length: exercise.sets }, (_, index) => {
+              const set = log?.sets?.[index] || {};
+              const n = index + 1;
+              return `
+                <label>Set ${n} kg<input data-workout-field="kg" data-set="${index}" type="number" min="0" step="0.5" inputmode="decimal" value="${esc(set.kg || "")}" placeholder="kg"></label>
+                <label>Set ${n} reps<input data-workout-field="reps" data-set="${index}" type="number" min="0" step="1" inputmode="numeric" value="${esc(set.reps || "")}" placeholder="reps"></label>
+                <label>Set ${n} RPE<input data-workout-field="rpe" data-set="${index}" type="number" min="1" max="10" step="0.5" inputmode="decimal" value="${esc(set.rpe || "")}" placeholder="RPE"></label>
+              `;
+            }).join("")}
+          </div>
+          <div class="chip-row two" data-form-clean="${esc(exercise.id)}" style="margin-top:10px">
+            <button class="chip ${log?.formClean !== false ? "on" : ""}" type="button" data-value="yes">Form clean</button>
+            <button class="chip ${log?.formClean === false ? "on" : ""}" type="button" data-value="no">Form broke</button>
+          </div>
+          <div class="coach-note"><b>Next session:</b> ${esc(advice)}</div>
+        </article>
+      `;
     }
 
     function trainingOptions(active) {
@@ -941,7 +1106,23 @@
         selectedDate = event.target.value || todayKey();
         renderAll();
       });
-      document.querySelectorAll("[data-choice]").forEach(group => {
+      $("#trainingInput").addEventListener("change", event => {
+        const draft = { ...(state.days[selectedDate] || normalizeDay({ date: selectedDate }, selectedDate)), training: event.target.value };
+        draft.workout = normalizeWorkout({ exercises: {} }, draft.training);
+        $("#workoutHost").innerHTML = renderWorkoutLogger(draft);
+        bindChoiceGroups($("#workoutHost"));
+      });
+      bindChoiceGroups(document);
+      $("#dailyForm").addEventListener("submit", event => {
+        event.preventDefault();
+        saveToday();
+      });
+    }
+
+    function bindChoiceGroups(root) {
+      root.querySelectorAll("[data-choice], [data-form-clean]").forEach(group => {
+        if (group.dataset.bound === "true") return;
+        group.dataset.bound = "true";
         group.addEventListener("click", event => {
           const button = event.target.closest(".chip");
           if (!button) return;
@@ -949,10 +1130,57 @@
           button.classList.add("on");
         });
       });
-      $("#dailyForm").addEventListener("submit", event => {
-        event.preventDefault();
-        saveToday();
+    }
+
+    function readWorkoutLog(training) {
+      if (!WORKOUTS[training]) return null;
+      const exercises = {};
+      document.querySelectorAll("[data-exercise-id]").forEach(card => {
+        const id = card.dataset.exerciseId;
+        const exercise = WORKOUTS[training].exercises.find(item => item.id === id);
+        if (!exercise) return;
+        const sets = Array.from({ length: exercise.sets }, (_, index) => ({
+          kg: num(card.querySelector(`[data-workout-field="kg"][data-set="${index}"]`)?.value) || "",
+          reps: num(card.querySelector(`[data-workout-field="reps"][data-set="${index}"]`)?.value) || "",
+          rpe: num(card.querySelector(`[data-workout-field="rpe"][data-set="${index}"]`)?.value) || ""
+        }));
+        const formActive = card.querySelector("[data-form-clean] .chip.on");
+        exercises[id] = { sets, formClean: formActive ? formActive.dataset.value !== "no" : true };
       });
+      return { session: training, exercises };
+    }
+
+    function bestLoggedSet(log) {
+      if (!log || !Array.isArray(log.sets)) return null;
+      const filled = log.sets.filter(set => num(set.kg) > 0 && num(set.reps) > 0);
+      if (!filled.length) return null;
+      return filled.sort((a, b) => (num(b.kg) * num(b.reps)) - (num(a.kg) * num(a.reps)))[0];
+    }
+
+    function findLastExerciseLog(exerciseId, beforeDate = selectedDate) {
+      const found = sortedDays().filter(day => day.date < beforeDate).find(day => day.workout?.exercises?.[exerciseId]);
+      if (!found) return null;
+      const log = found.workout.exercises[exerciseId];
+      const best = bestLoggedSet(log);
+      return best ? { date: found.date, log, best, summary: `${best.kg} kg x ${best.reps} on ${formatDate(found.date)}` } : null;
+    }
+
+    function topRepTarget(reps) {
+      const match = String(reps).match(/(\d+)(?!.*\d)/);
+      return match ? Number(match[1]) : 12;
+    }
+
+    function nextLoadAdvice(exercise, log, last) {
+      const currentBest = bestLoggedSet(log);
+      const reference = currentBest || last?.best || null;
+      if (!reference) return "First battle: pick a load you can control, stop with 1-2 reps in reserve, and log every set.";
+      const clean = log?.formClean !== false;
+      const filledSets = (log?.sets || []).filter(set => num(set.kg) > 0 && num(set.reps) > 0);
+      const hitTop = filledSets.length >= exercise.sets && filledSets.every(set => num(set.reps) >= topRepTarget(exercise.reps) && (!num(set.rpe) || num(set.rpe) <= 8));
+      if (hitTop && clean && exercise.incrementKg > 0) return `You hit the top of the rep range and form stayed clean: add ${exercise.incrementKg} kg next time.`;
+      if (!clean || filledSets.some(set => num(set.rpe) >= 9)) return "Form or RPE says repeat the load next time. Earn cleaner reps before adding weight.";
+      if (last && !currentBest) return `Last load was ${last.best.kg} kg. Start there and chase the top of the rep range.`;
+      return "Stay at this load and build reps. When all sets hit the top cleanly, add weight.";
     }
 
     function selectedChoice(name) {
@@ -972,7 +1200,8 @@
         sleepH: $("#sleepInput").value,
         drinks: $("#drinksInput").value,
         training: $("#trainingInput").value,
-        notes: $("#notesInput").value.trim()
+        notes: $("#notesInput").value.trim(),
+        workout: readWorkoutLog($("#trainingInput").value)
       }, selectedDate);
       return { ...day, score: scoreDay(day) };
     }
@@ -1021,6 +1250,7 @@
             <span><b>${num(day.waterL).toFixed(1)}L</b>water</span>
           </div>
           <p class="note" style="margin-top:10px">${esc(coachVerdict(day).headline)} Training: ${esc(day.training || "none")}.</p>
+          ${day.workout ? `<p class="note"><b>Workout:</b> ${esc(workoutSummary(day))}</p>` : ""}
           <div class="day-actions">
             <button type="button" data-edit="${esc(day.date)}">Edit</button>
             <button class="delete" type="button" data-delete="${esc(day.date)}">Delete</button>
@@ -1029,6 +1259,16 @@
       `).join("")}</div>`;
       host.querySelectorAll("[data-edit]").forEach(button => button.addEventListener("click", () => loadDate(button.dataset.edit)));
       host.querySelectorAll("[data-delete]").forEach(button => button.addEventListener("click", () => deleteDay(button.dataset.delete)));
+    }
+
+    function workoutSummary(day) {
+      if (!day.workout || !WORKOUTS[day.workout.session]) return "No strength work logged.";
+      const session = WORKOUTS[day.workout.session];
+      const logged = session.exercises.map(exercise => {
+        const best = bestLoggedSet(day.workout.exercises?.[exercise.id]);
+        return best ? `${exercise.name}: ${best.kg} kg x ${best.reps}` : "";
+      }).filter(Boolean);
+      return logged.length ? `${session.title} - ${logged.slice(0, 3).join("; ")}` : `${session.title} selected, no loads logged.`;
     }
 
     function loadDate(date) {
@@ -1117,10 +1357,14 @@
         </div>
         <div class="manga-panel">
           <div class="panel-label">Strength sessions</div>
-          <ul class="plan-list">
-            <li><b>Session A</b> Leg press, DB RDL, incline press, cable row, plank/dead bug.</li>
-            <li><b>Session B</b> Hack/goblet squat, leg curl, lat pulldown, shoulder press, face pull, core.</li>
-          </ul>
+          <h2>Coach prescription</h2>
+          ${Object.values(WORKOUTS).map(session => `
+            <ul class="plan-list">
+              <li><b>${esc(session.title)} - ${esc(session.focus)}</b>${esc(session.warmup)}</li>
+              ${session.exercises.map(exercise => `<li><b>${esc(exercise.name)}</b>${exercise.sets} sets x ${esc(exercise.reps)} reps · Rest ${esc(exercise.rest)} · Tempo ${esc(exercise.tempo)} · RPE ${esc(exercise.rpe)} · Add ${exercise.incrementKg} kg only after clean top-range sets. ${esc(exercise.cue)}</li>`).join("")}
+            </ul>
+          `).join("")}
+          <p class="note" style="margin-top:10px">Progression rule: log every set. If all sets hit the top of the rep range, RPE stays at 8 or lower, and form stayed clean, Coach Carter tells you to add weight next time. If form breaks or RPE hits 9+, repeat the load.</p>
         </div>
         <div class="manga-panel">
           <div class="panel-label">Phone setup</div>
